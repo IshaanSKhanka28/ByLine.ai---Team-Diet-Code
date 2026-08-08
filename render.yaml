@@ -1,0 +1,36 @@
+# Render blueprint for the Autonomous AI Creator ("Patch").
+#
+# This provisions an ALWAYS-ON web service (not serverless) plus a managed
+# Postgres. The always-on service is required: the worker loop is an in-process
+# setInterval that must keep running with no external triggers. Do NOT deploy
+# this to Vercel — serverless functions can't hold the persistent loop.
+#
+# Deploy: push to GitHub, then in Render → New → Blueprint, point at this repo.
+
+services:
+  - type: web
+    name: patch-web
+    runtime: node
+    plan: starter # always-on; do NOT use a free tier that sleeps on idle
+    buildCommand: npm install && npm run build && npm run migrate
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: patch-db
+          property: connectionString
+      - key: PGSSL
+        value: require
+      - key: GITHUB_TOKEN
+        sync: false # set in the Render dashboard (secret)
+      - key: GEMINI_API_KEY
+        sync: false # set in the Render dashboard (secret)
+      - key: WORKER_TICK_MS
+        value: "15000"
+      - key: CYCLE_INTERVAL_MS
+        value: "300000"
+
+databases:
+  - name: patch-db
+    plan: basic-256mb # smallest paid managed Postgres; free tier expires

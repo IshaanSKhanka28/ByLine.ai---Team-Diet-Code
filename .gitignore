@@ -1,2 +1,24 @@
+# Dependencies
 node_modules/
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+
+# Build output
 .next/
+dist/
+build/
+*.tsbuildinfo
+
+# Local tooling / editor state
+.claude/
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+
+# Scratch / temp test files
+_scratch_*.ts
