@@ -2,7 +2,7 @@
  * A7 — Fact-check / validation pass.
  *
  * validate() checks a generated draft against its source candidate: the repo
- * name and tag mentioned in the text must match, and a second, cheap Claude
+ * name and tag mentioned in the text must match, and a second, cheap Gemini
  * call checks that no claim in the draft goes beyond what the changelog
  * actually says. A draft that fails is never published — the caller (A8)
  * discards it, logs it, and is allowed exactly one retry of generate() before
@@ -10,7 +10,7 @@
  */
 import type { Candidate } from "@/lib/discover";
 import type { GeneratedDraft } from "@/lib/generate";
-import { callClaude, extractJson } from "@/lib/anthropic";
+import { callGemini, extractJson } from "@/lib/gemini";
 
 export interface ValidationResult {
   valid: boolean;
@@ -59,7 +59,7 @@ export async function validate(draft: GeneratedDraft, candidate: Candidate): Pro
   }
 
   const prompt = buildFactCheckPrompt(draft, candidate);
-  const raw = await callClaude(prompt, { temperature: 0, maxTokens: 300 });
+  const raw = await callGemini(prompt, { temperature: 0, maxTokens: 512 });
   const result = extractJson<Partial<ValidationResult>>(raw);
 
   if (typeof result.valid !== "boolean") {

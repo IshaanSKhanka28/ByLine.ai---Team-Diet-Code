@@ -19,7 +19,7 @@ loop, which would kill the autonomy requirement.
 | `DATABASE_URL`      | yes      | Postgres connection string.                                  |
 | `PGSSL`             | managed  | Set to `require` for managed Postgres (Neon/Supabase/Render).|
 | `GITHUB_TOKEN`      | yes*     | Raises GitHub rate limit for discovery. Classic PAT, no scopes needed. |
-| `ANTHROPIC_API_KEY` | yes*     | Claude API key for generation (A6).                          |
+| `GEMINI_API_KEY`    | yes*     | Gemini API key for generation (A6) + validation (A7). Free at aistudio.google.com. |
 | `WORKER_TICK_MS`    | no       | How often the loop checks for due agents. Default 15000.     |
 | `CYCLE_INTERVAL_MS` | no       | Gap between an agent's cycles. Default 300000 (5 min).       |
 
@@ -32,14 +32,14 @@ to actually discover and publish.
 2. Render → **New → Blueprint** → select the repo. It reads `render.yaml`.
 3. Provision. Render creates `patch-db` and injects `DATABASE_URL` automatically.
 4. In the `patch-web` service → **Environment**, set the two secrets:
-   `GITHUB_TOKEN`, `ANTHROPIC_API_KEY`.
+   `GITHUB_TOKEN`, `GEMINI_API_KEY`.
 5. Deploy. The build runs `npm run migrate`, so tables are created on first deploy.
 
 ## Deploy on Railway (alternative)
 
 1. Railway → **New Project → Deploy from GitHub repo**.
 2. Add a **Postgres** plugin; Railway sets `DATABASE_URL`.
-3. Set env vars: `PGSSL=require`, `GITHUB_TOKEN`, `ANTHROPIC_API_KEY`.
+3. Set env vars: `PGSSL=require`, `GITHUB_TOKEN`, `GEMINI_API_KEY`.
 4. Set the service commands:
    - Build: `npm install && npm run build && npm run migrate`
    - Start: `npm run start`

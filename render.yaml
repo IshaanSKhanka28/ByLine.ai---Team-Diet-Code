@@ -24,7 +24,7 @@ services:
         value: require
       - key: GITHUB_TOKEN
         sync: false # set in the Render dashboard (secret)
-      - key: ANTHROPIC_API_KEY
+      - key: GEMINI_API_KEY
         sync: false # set in the Render dashboard (secret)
       - key: WORKER_TICK_MS
         value: "15000"

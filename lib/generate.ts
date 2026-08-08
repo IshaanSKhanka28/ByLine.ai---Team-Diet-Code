@@ -2,7 +2,7 @@
  * A6 — LLM generation.
  *
  * generate() takes a winning candidate + Patch's persona (A1) + memory context
- * (A5) and calls Claude to produce a draft post. The prompt instructs the
+ * (A5) and calls Gemini to produce a draft post. The prompt instructs the
  * model to: write only in Patch's voice, reference only facts present in the
  * candidate's changelog_text, explain why this was chosen now, and separate
  * rationale from post text. Output is parsed as strict JSON so the pipeline
@@ -11,7 +11,7 @@
 import { PATCH, type PersonaSpec } from "@/lib/persona";
 import type { Candidate } from "@/lib/discover";
 import type { MemoryContext } from "@/lib/memory";
-import { callClaude, extractJson } from "@/lib/anthropic";
+import { callGemini, extractJson } from "@/lib/gemini";
 
 export interface GeneratedDraft {
   text: string;
@@ -82,7 +82,7 @@ export async function generate(
   const system = buildSystemPrompt(persona);
   const user = buildUserPrompt(candidate, memory);
 
-  const raw = await callClaude(user, { system, temperature: 0.5, maxTokens: 1024 });
+  const raw = await callGemini(user, { system, temperature: 0.5, maxTokens: 2048 });
   const draft = extractJson<Partial<GeneratedDraft>>(raw);
 
   if (typeof draft.text !== "string" || typeof draft.rationale !== "string" || !Array.isArray(draft.sources)) {
