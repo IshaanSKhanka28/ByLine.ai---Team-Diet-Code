@@ -22,3 +22,5 @@ npm-debug.log*
 
 # Scratch / temp test files
 _scratch_*.ts
+_local_pg_start.mjs
+.localdb/
