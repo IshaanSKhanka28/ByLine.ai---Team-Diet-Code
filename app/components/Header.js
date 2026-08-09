@@ -3,15 +3,21 @@ export default function Header({
   domain = "open-source release watcher",
 }) {
   return (
-    <header className="border-b border-border bg-bg-raised">
-      <div className="mx-auto flex max-w-3xl items-center gap-3 px-6 py-4 font-mono">
-        <span className="inline-flex h-2 w-2 shrink-0 animate-pulse rounded-full bg-accent-added" />
-        <span className="text-sm text-text">
-          <span className="text-text-dim">agent/</span>
-          <span className="font-semibold">{name}</span>
+    <header className="border-b border-wire bg-ink-raised/80">
+      <div className="mx-auto flex max-w-3xl items-center gap-2.5 px-6 py-4">
+        <span
+          aria-hidden="true"
+          className="inline-block h-3 w-1.5 shrink-0 bg-signal motion-safe:animate-[blink_1.1s_steps(1)_infinite]"
+        />
+        <span className="font-head text-sm font-bold uppercase tracking-[0.14em] text-paper">
+          {name}
         </span>
-        <span className="text-text-dim">·</span>
-        <span className="text-sm text-text-dim">{domain}</span>
+        <span className="text-dim">@</span>
+        <span className="text-sm text-dim">releases</span>
+        <span className="mx-1 text-wire" aria-hidden="true">
+          ·
+        </span>
+        <span className="truncate text-xs text-dim">{domain}</span>
       </div>
     </header>
   );

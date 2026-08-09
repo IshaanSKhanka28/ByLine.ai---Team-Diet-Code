@@ -10,8 +10,8 @@ export default function Feed({ posts = mockPosts }) {
 
   return (
     <div className="flex flex-col gap-3">
-      {sorted.map((post) => (
-        <PostCard key={post.id} post={post} />
+      {sorted.map((post, index) => (
+        <PostCard key={post.id} post={post} index={index} total={sorted.length} />
       ))}
     </div>
   );

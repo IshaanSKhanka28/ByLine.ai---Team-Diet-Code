@@ -1,55 +1,65 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0f1115;
-  --bg-raised: #161920;
-  --border: #262b33;
-  --text: #d7dce1;
-  --text-dim: #7d8590;
-  --accent-added: #3fb950;
-  --accent-removed: #f85149;
-  --accent-info: #58a6ff;
+  /* Patch — unified-diff design tokens */
+  --ink: #0c120f;
+  --ink-raised: #121a16;
+  --wire: #263229;
+  --paper: #e7ece4;
+  --dim: #7d8c80;
+  --add: #5fd97a;
+  --del: #ff6f61;
+  --signal: #f5b93f;
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-bg-raised: var(--bg-raised);
-  --color-border: var(--border);
-  --color-text: var(--text);
-  --color-text-dim: var(--text-dim);
-  --color-accent-added: var(--accent-added);
-  --color-accent-removed: var(--accent-removed);
-  --color-accent-info: var(--accent-info);
-  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas,
+  --color-ink: var(--ink);
+  --color-ink-raised: var(--ink-raised);
+  --color-wire: var(--wire);
+  --color-paper: var(--paper);
+  --color-dim: var(--dim);
+  --color-add: var(--add);
+  --color-del: var(--del);
+  --color-signal: var(--signal);
+
+  --font-head: var(--font-martian), ui-monospace, monospace;
+  --font-code: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, Consolas,
     monospace;
 }
 
+html {
+  color-scheme: dark;
+}
+
 body {
-  background: var(--bg);
-  color: var(--text);
+  background-color: var(--ink);
+  background-image: radial-gradient(
+    ellipse 70% 45% at 50% -8%,
+    color-mix(in srgb, var(--signal) 8%, transparent),
+    transparent 70%
+  );
+  background-attachment: fixed;
 }
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 3px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes blink {
+  50% {
+    opacity: 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

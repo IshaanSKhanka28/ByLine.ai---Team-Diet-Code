@@ -1,14 +1,14 @@
 export default function ErrorState({ message, onRetry }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-md border border-accent-removed/40 bg-bg-raised px-5 py-10 text-center text-sm">
-      <p className="text-text">couldn&apos;t reach patch</p>
-      {message ? <p className="text-xs text-text-dim">{message}</p> : null}
+    <div className="flex flex-col items-center gap-3 rounded-lg border border-del/30 bg-ink-raised px-5 py-10 text-center">
+      <p className="text-sm text-paper">couldn&apos;t reach patch</p>
+      {message ? <p className="text-xs text-dim">{message}</p> : null}
       <button
         type="button"
         onClick={onRetry}
-        className="mt-1 rounded border border-border px-3 py-1.5 text-xs text-text hover:bg-bg"
+        className="mt-1 rounded border border-wire px-3 py-1.5 font-head text-xs font-bold text-paper transition-colors hover:border-signal hover:text-signal"
       >
-        retry
+        &gt; retry
       </button>
     </div>
   );
