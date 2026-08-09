@@ -6,10 +6,16 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/agent/feed?agentId=...
- * Returns: { posts: [{ id, createdAt, text, rationale, sources }] }
+ * Returns: { posts: [{ id, createdAt, text, rationale, sources, repo,
+ *            tag, score, scoreBreakdown, validationAttempts,
+ *            validatorModel }] }
  *
  * Reverse-chronological. createdAt is published_at as ISO 8601 UTC. IDs are the
  * stable DB uuids (never regenerated). Returns { posts: [] } when empty.
+ *
+ * score/scoreBreakdown/validationAttempts/validatorModel are additive beyond
+ * the base spec (migrations/002_post_scoring.sql) and may be null for posts
+ * published before that migration.
  */
 export async function GET(req: Request) {
   const agentId = new URL(req.url).searchParams.get("agentId");
@@ -24,8 +30,15 @@ export async function GET(req: Request) {
       rationale: string | null;
       sources: unknown;
       published_at: Date;
+      candidate_repo: string | null;
+      candidate_tag: string | null;
+      score: number | null;
+      score_breakdown: unknown;
+      validation_attempts: number | null;
+      validator_model: string | null;
     }>(
-      `SELECT id, text, rationale, sources, published_at
+      `SELECT id, text, rationale, sources, published_at, candidate_repo, candidate_tag,
+              score, score_breakdown, validation_attempts, validator_model
        FROM posts
        WHERE agent_id = $1
        ORDER BY published_at DESC, id DESC`,
@@ -38,6 +51,12 @@ export async function GET(req: Request) {
       text: r.text,
       rationale: r.rationale ?? "",
       sources: normalizeSources(r.sources),
+      repo: r.candidate_repo,
+      tag: r.candidate_tag,
+      score: r.score,
+      scoreBreakdown: r.score_breakdown ?? null,
+      validationAttempts: r.validation_attempts,
+      validatorModel: r.validator_model,
     }));
 
     return NextResponse.json({ posts }, { status: 200 });

@@ -6,14 +6,14 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/agent/status?agentId=...
- * Returns: { status, persona: { name, domain }, lastCycleAt, nextCycleAt,
- *            discovered, rejected, published }
+ * Returns: { status, persona: { name, domain }, createdAt, lastCycleAt,
+ *            nextCycleAt, discovered, rejected, published }
  *
  * lastCycleAt/nextCycleAt come from worker_state; published = count of posts;
  * rejected = count of rejected_candidates; discovered = published + rejected
  * (every candidate the agent has evaluated to a decision so far).
- * `status` and `persona` are additive beyond the base spec — the dashboard
- * uses both directly (persona.name/domain feed the header + status panel).
+ * `status`, `persona`, and `createdAt` are additive beyond the base spec —
+ * the dashboard uses all three directly.
  */
 export async function GET(req: Request) {
   const agentId = new URL(req.url).searchParams.get("agentId");
@@ -24,8 +24,8 @@ export async function GET(req: Request) {
   try {
     const pool = getPool();
     const [agent, ws, published, rejected] = await Promise.all([
-      pool.query<{ persona_name: string; persona_domain: string }>(
-        `SELECT persona_name, persona_domain FROM agents WHERE id = $1`,
+      pool.query<{ persona_name: string; persona_domain: string; created_at: Date }>(
+        `SELECT persona_name, persona_domain, created_at FROM agents WHERE id = $1`,
         [agentId],
       ),
       pool.query<{ last_cycle_at: Date | null; next_cycle_at: Date | null; status: string }>(
@@ -52,6 +52,7 @@ export async function GET(req: Request) {
       {
         status: row.status,
         persona: { name: personaRow.persona_name, domain: personaRow.persona_domain },
+        createdAt: new Date(personaRow.created_at).toISOString(),
         lastCycleAt: row.last_cycle_at ? new Date(row.last_cycle_at).toISOString() : null,
         nextCycleAt: row.next_cycle_at ? new Date(row.next_cycle_at).toISOString() : null,
         discovered: publishedCount + rejectedCount,

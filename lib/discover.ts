@@ -11,6 +11,7 @@
  * 60 req/hr (unauthenticated) to 5000 req/hr. Public data works without it,
  * but a 48-hour autonomous run will exhaust the anonymous quota quickly.
  */
+import { WATCHLIST } from "@/lib/watchlist";
 
 /** One normalized release candidate — the internal shape the pipeline uses. */
 export interface Candidate {
@@ -48,26 +49,11 @@ export interface DiscoverOptions {
 /**
  * Curated starter list of actively-developed AI/ML developer tooling repos.
  * Chosen for reliable, frequent, real releases. Extend freely — discover()
- * degrades gracefully if any single repo 404s or has no releases.
+ * degrades gracefully if any single repo 404s or has no releases. Sourced
+ * from lib/watchlist.js so the dashboard's watchlist display and the real
+ * discovery loop can never drift apart.
  */
-export const DEFAULT_REPOS: string[] = [
-  "langchain-ai/langchain",
-  "huggingface/transformers",
-  "vllm-project/vllm",
-  "ollama/ollama",
-  "ggml-org/llama.cpp",
-  "run-llama/llama_index",
-  "openai/openai-python",
-  "anthropics/anthropic-sdk-python",
-  "unslothai/unsloth",
-  "microsoft/autogen",
-  "crewAIInc/crewAI",
-  "BerriAI/litellm",
-  "chroma-core/chroma",
-  "huggingface/diffusers",
-  "sgl-project/sglang",
-  "ggml-org/whisper.cpp",
-];
+export const DEFAULT_REPOS: string[] = WATCHLIST;
 
 const GITHUB_API = "https://api.github.com";
 

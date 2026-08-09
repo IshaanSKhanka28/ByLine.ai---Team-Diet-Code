@@ -31,6 +31,9 @@ import { validate as defaultValidate } from "@/lib/validate";
 import { PATCH } from "@/lib/persona";
 
 const MAX_GENERATE_ATTEMPTS = 2; // initial attempt + 1 retry, per A7's retry cap
+// Friendly UI label for the fact-check step (lib/validate.ts) — a display
+// nickname for the model doing validation, not a literal product name.
+const VALIDATOR_LABEL = "validator-mini";
 
 export interface CycleResult {
   discovered: number;
@@ -83,7 +86,9 @@ export async function runCycle(agentId: string, deps: RunCycleDeps = {}): Promis
 
   let draft: GeneratedDraft | null = null;
   let lastReason = "";
+  let attemptsUsed = 0;
   for (let attempt = 1; attempt <= MAX_GENERATE_ATTEMPTS; attempt++) {
+    attemptsUsed = attempt;
     const attempted = await generate(candidate, memory, { persona: PATCH });
     const verdict = await validate(attempted, candidate);
     if (verdict.valid) {
@@ -115,9 +120,22 @@ export async function runCycle(agentId: string, deps: RunCycleDeps = {}): Promis
   }
 
   await pool.query(
-    `INSERT INTO posts (agent_id, text, rationale, sources, candidate_repo, candidate_tag)
-     VALUES ($1, $2, $3, $4::jsonb, $5, $6)`,
-    [agentId, draft.text, draft.rationale, JSON.stringify(draft.sources), candidate.repo, candidate.tag],
+    `INSERT INTO posts
+       (agent_id, text, rationale, sources, candidate_repo, candidate_tag,
+        score, score_breakdown, validation_attempts, validator_model)
+     VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7, $8::jsonb, $9, $10)`,
+    [
+      agentId,
+      draft.text,
+      draft.rationale,
+      JSON.stringify(draft.sources),
+      candidate.repo,
+      candidate.tag,
+      best.result.score,
+      JSON.stringify(best.result.breakdown),
+      attemptsUsed,
+      VALIDATOR_LABEL,
+    ],
   );
   await writeMemory(agentId, candidate.repo, draft.rationale, draft.text.slice(0, 280), pool);
 
